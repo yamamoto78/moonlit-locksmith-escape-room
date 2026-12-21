@@ -1,0 +1,144 @@
+/* The Moonlit Locksmith — layout, room stage, panels, locks and overlays. */
+*{box-sizing:border-box}
+:root{
+  --ink:#eef2ff; --muted:#aebadd; --gold:#f2cd72; --gold-deep:#c9973f;
+  --panel:#1b2340; --panel-2:#232d52; --line:#3d4a78; --good:#7ee2a8; --bad:#ff9a8a;
+}
+html,body{margin:0;padding:0}
+body{
+  min-height:100vh;color:var(--ink);
+  font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  background:
+    radial-gradient(900px 500px at 18% -10%,#33457e 0%,transparent 60%),
+    radial-gradient(800px 520px at 95% 110%,#3a2c5e 0%,transparent 55%),
+    linear-gradient(160deg,#0d1330,#131b3d 55%,#0b1026);
+}
+button{font:inherit;color:inherit;background:#2a3560;border:2px solid var(--line);border-radius:10px;padding:7px 13px;cursor:pointer}
+button:hover{border-color:var(--gold);background:#33406e}
+button:focus-visible,.hotspot:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#app{max-width:1280px;margin:0 auto;padding:12px 14px 16px}
+
+/* header */
+#topbar{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:9px}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+.moon-badge{font-size:34px;color:var(--gold);background:#232d52;border:2px solid var(--gold-deep);border-radius:50%;width:56px;height:56px;display:grid;place-items:center}
+.brand h1{margin:0;font-size:27px;letter-spacing:.4px}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.stats{display:flex;gap:10px}
+.stat{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:6px 14px;text-align:center;min-width:84px}
+.stat span{display:block;font-size:11px;letter-spacing:2px;color:var(--muted)}
+.stat strong{font-size:21px;color:var(--gold);font-variant-numeric:tabular-nums}
+.top-actions{display:flex;gap:8px}
+
+/* layout */
+#layout{display:grid;grid-template-columns:minmax(0,1fr) 318px;gap:14px;align-items:start}
+#stage{background:#10162e;border:3px solid var(--line);border-radius:18px;padding:10px;box-shadow:0 18px 44px rgba(0,0,0,.5)}
+#scene{position:relative;border-radius:12px;overflow:hidden}
+#room{display:block;width:100%;height:auto}
+#hotspots{position:absolute;inset:0}
+.hotspot{position:absolute;background:transparent;border:3px solid transparent;border-radius:14px;padding:0;cursor:pointer}
+.hotspot:hover,.hotspot:focus-visible{border-color:rgba(242,205,114,.95);background:rgba(242,205,114,.13);box-shadow:0 0 0 2px rgba(20,16,4,.55),0 0 22px rgba(242,205,114,.45)}
+.hotspot .tag{
+  position:absolute;left:50%;top:-14px;transform:translate(-50%,-100%);white-space:nowrap;
+  background:#0d1330;color:var(--gold);border:2px solid var(--gold-deep);border-radius:999px;
+  padding:3px 12px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .12s;
+}
+.hotspot:hover .tag,.hotspot:focus-visible .tag{opacity:1}
+.hotspot.done{border-color:rgba(126,226,168,.0)}
+#tooltip{display:none}
+#message{
+  margin-top:10px;background:#0d1330;border:2px solid var(--line);border-left:6px solid var(--gold);
+  border-radius:12px;padding:11px 16px;font-size:17px;line-height:1.45;min-height:52px;
+}
+#message.good{border-left-color:var(--good)}
+#message.bad{border-left-color:var(--bad);animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+
+/* side panels */
+#side{display:flex;flex-direction:column;gap:12px}
+.panel{background:linear-gradient(180deg,var(--panel-2),var(--panel));border:2px solid var(--line);border-radius:16px;padding:11px 15px}
+.panel h2{margin:0 0 8px;font-size:18px;color:var(--gold)}
+.panel p{margin:0;font-size:15.5px;line-height:1.45}
+#lock-progress{margin:8px 0 0;padding-left:22px;font-size:14.5px;line-height:1.5;color:var(--muted)}
+#lock-progress li.done{color:var(--good);text-decoration:line-through}
+#lock-progress li.next{color:var(--ink);font-weight:700}
+#inv-count{float:right;color:var(--muted);font-size:14px}
+#inventory{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.slot{
+  min-height:60px;border:2px dashed #46538a;border-radius:13px;background:#141c38;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 2px;text-align:center;
+}
+.slot.filled{border:2px solid var(--gold-deep);background:linear-gradient(180deg,#2c3560,#1d2749);cursor:pointer}
+.slot.filled:hover{border-color:var(--gold)}
+.slot .icon{font-size:25px;line-height:1}
+.slot .name{font-size:12.5px;font-weight:700;line-height:1.15}
+.slot .empty-mark{color:#46538a;font-size:22px}
+#inv-detail{margin-top:10px;color:var(--muted);font-size:14px}
+#journal{margin:0;padding-left:19px;font-size:14px;line-height:1.45;max-height:112px;overflow:auto}
+#journal li{margin-bottom:6px}
+#journal li b{color:var(--gold)}
+#journal li.empty{color:var(--muted);list-style:none;margin-left:-19px}
+#btn-hint{background:linear-gradient(180deg,#8a6420,#6b4a12);border-color:var(--gold);font-weight:800;font-size:17px;padding:10px}
+#btn-hint span{font-weight:400;font-size:13.5px;color:#ffe2a0}
+
+/* lock modal */
+#modal-backdrop{position:fixed;inset:0;background:rgba(6,9,24,.62);display:grid;place-items:center;z-index:30}
+#modal-backdrop[hidden]{display:none}
+#modal{
+  position:relative;width:min(430px,92vw);background:linear-gradient(180deg,#2a3560,#1a2244);
+  border:3px solid var(--gold-deep);border-radius:20px;padding:22px 26px 26px;text-align:center;
+  box-shadow:0 26px 70px rgba(0,0,0,.65);
+}
+#modal h2{margin:0 0 6px;font-size:25px;color:var(--gold)}
+#modal .sub{color:var(--muted);margin:0 0 16px;font-size:15px;line-height:1.45}
+#modal-close{position:absolute;top:12px;right:12px;border-radius:50%;width:38px;height:38px;padding:0;font-weight:800}
+.code-display{
+  font-size:42px;font-weight:800;letter-spacing:14px;text-indent:14px;background:#0a2e1c;color:#9fe8c0;
+  border:3px inset #3d5a48;border-radius:12px;padding:8px 0 12px;margin-bottom:16px;font-variant-numeric:tabular-nums;
+}
+.code-display.door{background:#10162e;color:var(--gold);border-color:var(--line)}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.keypad button{font-size:25px;font-weight:800;padding:13px 0;background:#141c38;border-color:#46538a;border-radius:13px}
+.keypad button:hover{border-color:var(--gold);background:#232d52}
+.keypad .wide{font-size:16px}
+.keypad .open-btn{background:linear-gradient(180deg,#8a6420,#6b4a12);border-color:var(--gold);color:#fff3d6}
+.dial-row{display:flex;justify-content:center;gap:34px;margin:6px 0 16px}
+.dial-box{text-align:center}
+.dial-face{
+  width:128px;height:128px;border-radius:50%;margin:0 auto 10px;position:relative;
+  background:radial-gradient(circle at 38% 34%,#4a5878,#232c40 70%);border:7px solid var(--gold-deep);
+}
+.dial-face .needle{position:absolute;left:calc(50% - 3px);top:9px;width:6px;height:50px;border-radius:3px;background:var(--gold);transform-origin:50% 55px}
+.dial-face .hub{position:absolute;left:calc(50% - 9px);top:calc(50% - 9px);width:18px;height:18px;border-radius:50%;background:var(--gold)}
+.dial-value{font-size:34px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
+.dial-label{font-size:12px;letter-spacing:2px;color:var(--muted)}
+.dial-btns{display:flex;gap:8px;justify-content:center;margin-top:8px}
+.dial-btns button{font-size:19px;font-weight:800;width:52px;padding:7px 0}
+.modal-note{color:var(--muted);font-size:14px;margin-top:14px;line-height:1.45}
+
+/* title / win overlay */
+#overlay{position:fixed;inset:0;background:rgba(6,9,24,.58);display:grid;place-items:center;z-index:40}
+#overlay[hidden]{display:none}
+#overlay-card{
+  width:min(620px,93vw);text-align:center;padding:30px 40px 34px;border-radius:24px;
+  background:linear-gradient(180deg,rgba(42,53,96,.97),rgba(20,27,56,.97));
+  border:3px solid var(--gold-deep);box-shadow:0 30px 80px rgba(0,0,0,.7);
+}
+.overlay-moon{font-size:58px;color:var(--gold);line-height:1}
+#overlay-card h2{margin:8px 0 10px;font-size:36px}
+#overlay-body{font-size:17px;line-height:1.55;color:#dbe4ff}
+#overlay-body .rules{text-align:left;margin:14px auto;max-width:480px}
+#overlay-body .rules li{margin-bottom:7px}
+#overlay-body .win-stats{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:16px 0 4px}
+#overlay-body .win-stats div{background:#141c38;border:2px solid var(--line);border-radius:13px;padding:9px 18px}
+#overlay-body .win-stats span{display:block;font-size:11px;letter-spacing:2px;color:var(--muted)}
+#overlay-body .win-stats strong{font-size:24px;color:var(--gold)}
+#overlay-body .rating{font-size:64px;font-weight:900;color:var(--gold);line-height:1.05;text-shadow:0 4px 24px rgba(242,205,114,.45)}
+#overlay-actions{display:flex;gap:12px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+#overlay-actions button{font-size:18px;font-weight:800;padding:13px 28px;border-radius:13px}
+#overlay-actions .primary{background:linear-gradient(180deg,#a87c28,#7a5514);border-color:var(--gold);color:#fff6dd}
+
+@media (max-width:900px){
+  #layout{grid-template-columns:1fr}
+  .brand h1{font-size:22px}
+}

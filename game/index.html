@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Moonlit Locksmith — Escape Room</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div class="brand"><span class="moon-badge" aria-hidden="true">☾</span>
+      <div><h1>The Moonlit Locksmith</h1><p>One vault · three locks · one way out</p></div>
+    </div>
+    <div class="stats" aria-label="Game status">
+      <div class="stat"><span>TIME</span><strong id="stat-time">00:00</strong></div>
+      <div class="stat"><span>MOVES</span><strong id="stat-moves">0</strong></div>
+      <div class="stat"><span>HINTS</span><strong id="stat-hints">0</strong></div>
+      <div class="stat"><span>SCORE</span><strong id="stat-score">1000</strong></div>
+    </div>
+    <nav class="top-actions">
+      <button id="btn-help" type="button">? How to play</button>
+      <button id="btn-sound" type="button" aria-pressed="true">♪ Sound on</button>
+      <button id="btn-restart" type="button">↺ Restart</button>
+    </nav>
+  </header>
+
+  <main id="layout">
+    <section id="stage" aria-label="The locksmith's vault">
+      <div id="scene">
+      <svg id="room" viewBox="0 0 920 560" role="img" aria-label="A moonlit locksmith vault with a desk, cabinet, safe and locked door">
+        <defs>
+          <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#2b3558"/><stop offset=".62" stop-color="#1d2440"/><stop offset="1" stop-color="#141a30"/>
+          </linearGradient>
+          <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#5a3d28"/><stop offset="1" stop-color="#33200f"/>
+          </linearGradient>
+          <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#8a5a33"/><stop offset="1" stop-color="#5d3a1e"/>
+          </linearGradient>
+          <linearGradient id="woodDark" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#6b4423"/><stop offset="1" stop-color="#402610"/>
+          </linearGradient>
+          <linearGradient id="brass" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f2cd72"/><stop offset=".5" stop-color="#c9973f"/><stop offset="1" stop-color="#8f651f"/>
+          </linearGradient>
+          <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#5d6b82"/><stop offset=".55" stop-color="#39445a"/><stop offset="1" stop-color="#232c40"/>
+          </linearGradient>
+          <linearGradient id="night" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#0b1638"/><stop offset="1" stop-color="#27406e"/>
+          </linearGradient>
+          <radialGradient id="lampGlow" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#ffd98a" stop-opacity=".85"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="moonGlow" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#dbeaff" stop-opacity=".8"/><stop offset="1" stop-color="#dbeaff" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+
+        <rect x="0" y="0" width="920" height="430" fill="url(#wall)"/>
+        <rect x="0" y="430" width="920" height="130" fill="url(#floor)"/>
+        <g stroke="#241708" stroke-width="3" opacity=".55">
+          <path d="M0 462 H920 M0 496 H920 M0 532 H920"/>
+          <path d="M120 430 L60 560 M300 430 L270 560 M500 430 L500 560 M700 430 L740 560 M860 430 L930 560"/>
+        </g>
+        <rect x="0" y="418" width="920" height="14" fill="#10162a"/>
+        <g fill="none" stroke="#3a4670" stroke-width="3" opacity=".8">
+          <rect x="18" y="24" width="250" height="380" rx="6"/><rect x="292" y="24" width="300" height="380" rx="6"/>
+          <rect x="616" y="24" width="286" height="380" rx="6"/>
+        </g>
+
+        <!-- moon window -->
+        <g id="svg-window">
+          <circle cx="150" cy="128" r="118" fill="url(#moonGlow)"/>
+          <rect x="62" y="42" width="176" height="216" rx="86" fill="url(#night)" stroke="#0e1428" stroke-width="10"/>
+          <g fill="#eaf2ff"><circle cx="96" cy="84" r="3"/><circle cx="196" cy="70" r="2.4"/><circle cx="214" cy="132" r="3"/><circle cx="88" cy="176" r="2.4"/><circle cx="176" cy="206" r="2.6"/><circle cx="120" cy="224" r="2"/></g>
+          <circle cx="158" cy="112" r="38" fill="#f4ecd2"/><circle cx="142" cy="100" r="34" fill="#16264e" opacity=".92"/>
+          <path d="M62 150 H238 M150 42 V258" stroke="#0e1428" stroke-width="9"/>
+          <path d="M78 258 L300 430 L470 430 L226 258 Z" fill="#bcd6ff" opacity=".13"/>
+        </g>
+
+        <!-- clue poster, hidden in plain sight -->
+        <g id="svg-poster">
+          <rect x="316" y="48" width="196" height="150" rx="8" fill="#f0dfba" stroke="#7a5326" stroke-width="8"/>
+          <text x="414" y="80" text-anchor="middle" font-size="19" font-weight="700" fill="#4a3312" letter-spacing="2">COUNT WHAT</text>
+          <text x="414" y="104" text-anchor="middle" font-size="19" font-weight="700" fill="#4a3312" letter-spacing="2">THE MOON SEES</text>
+          <text x="338" y="152" font-size="34" fill="#31509c">☾ ☾ ☾</text>
+          <text x="466" y="154" font-size="38" fill="#a9741c">⚷</text>
+          <text x="356" y="188" font-size="27" fill="#b3542e">★ ★ ★ ★</text>
+          <text x="414" y="214" text-anchor="middle" font-size="0" fill="#4a3312">three moons one key four stars</text>
+        </g>
+
+        <!-- stopped clock -->
+        <g id="svg-clock">
+          <circle cx="574" cy="112" r="56" fill="#f3e7c8" stroke="#6b4423" stroke-width="10"/>
+          <g font-size="17" font-weight="700" fill="#46300f" text-anchor="middle">
+            <text x="574" y="72">12</text><text x="614" y="118">3</text><text x="574" y="162">6</text><text x="534" y="118">9</text>
+          </g>
+          <path d="M574 112 L546 132" stroke="#2c1d08" stroke-width="7" stroke-linecap="round"/>
+          <path d="M574 112 L598 145" stroke="#2c1d08" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="574" cy="112" r="7" fill="#a9741c"/>
+          <text x="574" y="192" text-anchor="middle" font-size="15" font-weight="700" fill="#cdd9f5">stopped at 7:24</text>
+        </g>
+
+        <!-- bookshelf -->
+        <g id="svg-shelf">
+          <rect x="42" y="292" width="196" height="138" fill="url(#woodDark)" stroke="#2c1a08" stroke-width="5"/>
+          <rect x="54" y="304" width="172" height="52" fill="#1a2138"/>
+          <g><rect x="62" y="310" width="18" height="44" fill="#9c3d34"/><rect x="84" y="306" width="15" height="48" fill="#31509c"/><rect x="103" y="312" width="20" height="42" fill="#3f7a52"/><rect x="127" y="308" width="14" height="46" fill="#c9973f"/><rect x="145" y="314" width="18" height="40" fill="#6d4a8f"/><rect x="185" y="310" width="16" height="44" fill="#b3542e"/><rect x="205" y="316" width="14" height="38" fill="#2e7d86"/></g>
+          <rect x="54" y="364" width="172" height="54" fill="#1a2138"/>
+          <g><rect x="66" y="372" width="16" height="42" fill="#31509c"/><rect x="86" y="368" width="19" height="46" fill="#c9973f"/><rect x="109" y="374" width="14" height="40" fill="#9c3d34"/><rect x="150" y="370" width="17" height="44" fill="#3f7a52"/><rect x="171" y="376" width="15" height="38" fill="#6d4a8f"/></g>
+          <circle id="coin-shelf" cx="205" cy="392" r="11" fill="url(#brass)" stroke="#7a5326" stroke-width="3"/>
+          <text x="205" y="398" text-anchor="middle" font-size="13" font-weight="800" fill="#5d3a1e">☾</text>
+        </g>
+
+        <!-- desk with drawer: LOCK 1 -->
+        <g id="svg-desk">
+          <ellipse cx="392" cy="330" rx="120" ry="86" fill="url(#lampGlow)"/>
+          <rect x="286" y="338" width="232" height="18" rx="4" fill="url(#wood)"/>
+          <rect x="300" y="356" width="204" height="76" fill="url(#woodDark)" stroke="#2c1a08" stroke-width="4"/>
+          <rect id="drawer-front" x="318" y="368" width="168" height="50" rx="6" fill="url(#wood)" stroke="#2c1a08" stroke-width="4"/>
+          <rect id="drawer-open" x="318" y="368" width="168" height="50" rx="6" fill="#170f06" stroke="#2c1a08" stroke-width="4" style="display:none"/>
+          <g id="plate-drawer" style="display:none"><rect x="452" y="376" width="26" height="34" rx="4" fill="url(#brass)" stroke="#6b4a12" stroke-width="2"/><text x="465" y="401" text-anchor="middle" font-size="24" font-weight="900" fill="#3a2a08">9</text><text x="392" y="398" text-anchor="middle" font-size="15" fill="#cbb27a">drawer open ✓</text></g>
+          <g id="drawer-lock">
+            <rect x="376" y="380" width="52" height="28" rx="6" fill="url(#steel)" stroke="#10162a" stroke-width="3"/>
+            <circle cx="389" cy="394" r="6" fill="#e8eefc"/><circle cx="402" cy="394" r="6" fill="#e8eefc"/><circle cx="415" cy="394" r="6" fill="#e8eefc"/>
+          </g>
+          <text id="drawer-plate" x="402" y="362" text-anchor="middle" font-size="15" font-weight="800" fill="#f2cd72">LOCK 1 · DRAWER</text>
+          <path d="M312 432 v34 M492 432 v34" stroke="#2c1a08" stroke-width="12"/>
+          <!-- lamp, papers, key blanks -->
+          <path d="M330 338 L348 292" stroke="#20283f" stroke-width="7" stroke-linecap="round"/>
+          <path d="M326 296 L372 296 L360 268 L338 268 Z" fill="#2e7d86" stroke="#173f44" stroke-width="3"/>
+          <circle cx="349" cy="300" r="9" fill="#ffe2a0"/>
+          <rect x="402" y="322" width="74" height="14" rx="2" fill="#f0dfba" transform="rotate(-4 439 329)"/>
+          <g stroke="#d9b45c" stroke-width="4" fill="none"><circle cx="486" cy="326" r="7"/><path d="M493 326 h18 M505 326 v8"/></g>
+        </g>
+
+        <!-- cabinet: LOCK 2 -->
+        <g id="svg-cabinet">
+          <rect x="542" y="238" width="128" height="196" rx="8" fill="url(#woodDark)" stroke="#2c1a08" stroke-width="5"/>
+          <g id="cabinet-inside" style="display:none"><rect x="556" y="254" width="100" height="164" fill="#140d05"/><rect x="556" y="322" width="100" height="8" fill="#4a2d12"/><g fill="none" stroke="#d9b45c" stroke-width="5"><circle cx="588" cy="292" r="17"/><path d="M588 275 v-12 M588 309 v12 M571 292 h-12 M605 292 h12"/></g><rect x="616" y="272" width="30" height="42" fill="#f0dfba" transform="rotate(6 631 293)"/><g><rect x="570" y="344" width="16" height="58" fill="#31509c"/><rect x="590" y="350" width="14" height="52" fill="#9c3d34"/><rect x="608" y="346" width="15" height="56" fill="#3f7a52"/></g></g>
+          <g id="plate-cabinet" style="display:none"><rect x="626" y="378" width="26" height="34" rx="4" fill="url(#brass)" stroke="#6b4a12" stroke-width="2"/><text x="639" y="403" text-anchor="middle" font-size="24" font-weight="900" fill="#3a2a08">6</text></g>
+          <g id="cabinet-doors">
+            <rect x="554" y="252" width="50" height="166" fill="url(#wood)" stroke="#2c1a08" stroke-width="3"/>
+            <rect x="608" y="252" width="50" height="166" fill="url(#wood)" stroke="#2c1a08" stroke-width="3"/>
+            <g fill="none" stroke="#4a2d12" stroke-width="3"><rect x="564" y="266" width="30" height="58"/><rect x="618" y="266" width="30" height="58"/><rect x="564" y="340" width="30" height="58"/><rect x="618" y="340" width="30" height="58"/></g>
+          </g>
+          <g id="cabinet-padlock">
+            <path d="M592 322 v-16 a14 14 0 0 1 28 0 v16" fill="none" stroke="#c7d2e8" stroke-width="7"/>
+            <rect x="584" y="320" width="44" height="38" rx="7" fill="url(#brass)" stroke="#6b4a12" stroke-width="3"/>
+            <circle cx="606" cy="336" r="6" fill="#3a2a08"/><rect x="603" y="336" width="6" height="12" fill="#3a2a08"/>
+          </g>
+          <text x="606" y="230" text-anchor="middle" font-size="15" font-weight="800" fill="#f2cd72">LOCK 2 · CABINET</text>
+        </g>
+
+        <!-- safe: LOCK 3 dial -->
+        <g id="svg-safe">
+          <rect x="688" y="318" width="118" height="116" rx="12" fill="url(#steel)" stroke="#10162a" stroke-width="5"/>
+          <rect id="safe-door" x="700" y="330" width="94" height="92" rx="9" fill="#2c3850" stroke="#8fa2c4" stroke-width="3"/>
+          <circle cx="747" cy="372" r="27" fill="#1a2338" stroke="url(#brass)" stroke-width="6"/>
+          <g stroke="#e8eefc" stroke-width="3"><path d="M747 348 v10 M723 372 h10 M747 396 v-10 M771 372 h-10"/></g>
+          <path id="safe-needle" d="M747 372 L747 350" stroke="#f2cd72" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="747" cy="372" r="6" fill="#f2cd72"/>
+          <rect x="722" y="406" width="50" height="10" rx="5" fill="#10162a"/>
+          <g id="safe-open-glow" style="display:none"><rect x="704" y="334" width="86" height="88" rx="8" fill="#ffe9b0" opacity=".92"/><text x="747" y="384" text-anchor="middle" font-size="26">🔑</text></g>
+          <g id="plate-safe" style="display:none"><rect x="772" y="392" width="26" height="34" rx="4" fill="url(#brass)" stroke="#6b4a12" stroke-width="2"/><text x="785" y="417" text-anchor="middle" font-size="24" font-weight="900" fill="#3a2a08">3</text></g>
+          <text x="732" y="308" text-anchor="middle" font-size="14" font-weight="800" fill="#f2cd72">LOCK 3 · SAFE DIAL</text>
+        </g>
+
+        <!-- door with keypad -->
+        <g id="svg-door">
+          <rect x="820" y="120" width="84" height="314" rx="6" fill="#3d2a16" stroke="#1c1106" stroke-width="6"/>
+          <rect id="door-glow" x="828" y="128" width="68" height="298" fill="#ffe9b0" style="display:none"/>
+          <g id="door-panels" fill="none" stroke="#241708" stroke-width="4">
+            <rect x="834" y="140" width="56" height="96"/><rect x="834" y="252" width="56" height="96"/><rect x="834" y="362" width="56" height="52"/>
+          </g>
+          <circle cx="840" cy="292" r="9" fill="url(#brass)" stroke="#6b4a12" stroke-width="3"/>
+          <g id="door-keypad">
+            <rect x="782" y="238" width="34" height="58" rx="6" fill="#141c30" stroke="#8fa2c4" stroke-width="3"/>
+            <rect x="788" y="246" width="22" height="12" fill="#9fe8c0"/>
+            <g fill="#e8eefc"><circle cx="792" cy="268" r="3"/><circle cx="799" cy="268" r="3"/><circle cx="806" cy="268" r="3"/><circle cx="792" cy="278" r="3"/><circle cx="799" cy="278" r="3"/><circle cx="806" cy="278" r="3"/><circle cx="792" cy="288" r="3"/><circle cx="799" cy="288" r="3"/><circle cx="806" cy="288" r="3"/></g>
+          </g>
+          <text x="862" y="106" text-anchor="middle" font-size="15" font-weight="800" fill="#f2cd72">EXIT DOOR</text>
+        </g>
+
+        <!-- key hooks, exit sign, cobweb -->
+        <g id="svg-hooks"><rect x="262" y="96" width="44" height="120" rx="6" fill="url(#woodDark)" stroke="#2c1a08" stroke-width="3"/>
+          <g stroke="#d9b45c" stroke-width="4" fill="none"><circle cx="284" cy="122" r="8"/><path d="M284 130 v26 M284 148 h10"/><circle cx="284" cy="178" r="7" stroke="#c7d2e8"/><path d="M284 185 v22 M284 200 h9" stroke="#c7d2e8"/></g>
+          <text x="284" y="86" text-anchor="middle" font-size="10.5" font-weight="800" fill="#cdd9f5">KEY HOOKS</text></g>
+        <g><rect x="826" y="66" width="72" height="26" rx="6" fill="#123524" stroke="#7ee2a8" stroke-width="2"/><text x="862" y="85" text-anchor="middle" font-size="17" font-weight="900" fill="#7ee2a8" letter-spacing="3">EXIT</text></g>
+        <g stroke="#aebadd" stroke-width="1.6" opacity=".55" fill="none"><path d="M920 0 L846 64 M920 34 L862 74 M886 0 L852 58"/><path d="M896 14 q-18 16-30 34 M910 34 q-22 12-38 30"/></g>
+        <g opacity=".5" fill="#0a0f22"><ellipse cx="402" cy="472" rx="140" ry="14"/><ellipse cx="606" cy="442" rx="78" ry="11"/><ellipse cx="747" cy="442" rx="72" ry="11"/><ellipse cx="862" cy="442" rx="56" ry="10"/></g>
+
+        <!-- rug, plant, cat statue -->
+        <ellipse cx="470" cy="500" rx="252" ry="42" fill="#6d2f3a" stroke="#c9973f" stroke-width="4"/>
+        <ellipse cx="470" cy="500" rx="196" ry="29" fill="none" stroke="#e8c98a" stroke-width="3" stroke-dasharray="10 8"/>
+        <text x="470" y="508" text-anchor="middle" font-size="20" fill="#e8c98a">☾ ★ ☾ ★ ☾</text>
+        <g id="svg-plant"><path d="M252 434 h44 l-7 42 h-30 Z" fill="#9c4a2e"/><path d="M274 434 C250 400 238 392 224 396 C238 420 254 432 274 434 C274 404 284 386 300 378 C302 406 292 426 274 434 C292 412 308 406 320 412 C306 430 290 436 274 434Z" fill="#3f7a52"/></g>
+        <g id="svg-cat"><ellipse cx="716" cy="486" rx="34" ry="12" fill="#10162a" opacity=".5"/><path d="M692 486 q-4-52 24-52 q28 0 24 52 Z" fill="#232c40"/><circle cx="716" cy="420" r="20" fill="#232c40"/><path d="M700 408 l-4-18 16 10 M732 408 l4-18-16 10" fill="#232c40"/><circle cx="708" cy="420" r="3.4" fill="#ffd98a"/><circle cx="724" cy="420" r="3.4" fill="#ffd98a"/><path d="M740 478 q34 4 30-26" fill="none" stroke="#232c40" stroke-width="10" stroke-linecap="round"/></g>
+      </svg>
+
+      <div id="hotspots" aria-label="Clickable objects"></div>
+      </div>
+      <div id="tooltip" role="status"></div>
+      <div id="message" aria-live="polite">Moonlight, three locks, and a door that will not budge. Start by looking around.</div>
+    </section>
+
+    <aside id="side">
+      <section class="panel" id="objective-panel">
+        <h2>🎯 Objective</h2>
+        <p id="objective">Find a way through the three locks and out the exit door.</p>
+        <ol id="lock-progress">
+          <li data-lock="drawer">Lock 1 — desk drawer</li>
+          <li data-lock="cabinet">Lock 2 — cabinet padlock</li>
+          <li data-lock="safe">Lock 3 — safe dial</li>
+          <li data-lock="door">Exit door keypad</li>
+        </ol>
+      </section>
+      <section class="panel" id="inventory-panel">
+        <h2>🎒 Inventory <span id="inv-count">0 / 6</span></h2>
+        <div id="inventory"></div>
+        <p id="inv-detail">Click an item to examine it. Items are used automatically on the right lock.</p>
+      </section>
+      <section class="panel" id="journal-panel">
+        <h2>📓 Clue journal</h2>
+        <ul id="journal"><li class="empty">Clues you notice will be written here.</li></ul>
+      </section>
+      <button id="btn-hint" type="button">💡 Hint <span>(+30s, −60 pts)</span></button>
+    </aside>
+  </main>
+</div>
+
+<div id="modal-backdrop" hidden>
+  <div id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <button id="modal-close" type="button" aria-label="Close">✕</button>
+    <h2 id="modal-title">Lock</h2>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<div id="overlay" hidden>
+  <div id="overlay-card">
+    <div class="overlay-moon" aria-hidden="true">☾</div>
+    <h2 id="overlay-title">The Moonlit Locksmith</h2>
+    <div id="overlay-body"></div>
+    <div id="overlay-actions"></div>
+  </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
